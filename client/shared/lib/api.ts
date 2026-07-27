@@ -595,8 +595,36 @@ export interface AdminOrder {
   updatedAt: string;
 }
 
-export async function getAllOrdersAdmin(token: string): Promise<AdminOrder[]> {
-  const res = await fetch(`${API_BASE_URL}/orders`, {
+export interface OrdersResponse {
+  orders: AdminOrder[];
+  counts: {
+    all: number;
+    pending: number;
+    confirmed: number;
+    shipped: number;
+    delivered: number;
+    cancelled: number;
+  };
+}
+
+export async function getAllOrdersAdmin(
+  token: string,
+  params?: {
+    status?: string;
+    search?: string;
+    dateFilter?: string;
+    startDate?: string;
+    endDate?: string;
+  }
+): Promise<OrdersResponse> {
+  const query = new URLSearchParams();
+  if (params?.status) query.set("status", params.status);
+  if (params?.search) query.set("search", params.search);
+  if (params?.dateFilter) query.set("dateFilter", params.dateFilter);
+  if (params?.startDate) query.set("startDate", params.startDate);
+  if (params?.endDate) query.set("endDate", params.endDate);
+
+  const res = await fetch(`${API_BASE_URL}/orders?${query.toString()}`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
   });

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Heart, ShoppingCart, Star } from "lucide-react";
+import { Heart, ShoppingCart } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { useWishlist } from "@/shared/context/WishlistContext";
 import { useCart } from "@/shared/context/CartContext";
@@ -32,13 +32,6 @@ export default function ProductCard({ product }: ProductCardProps) {
   const isWishlisted = isInWishlist(product._id);
   const stockQuantity = Number(product.stock ?? 0);
   const isInStock = stockQuantity > 0;
-
-  // Deterministic ratings
-  let hash = 0;
-  for (let i = 0; i < product._id.length; i++) {
-    hash = product._id.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const ratingVal = 4.0 + (Math.abs(hash) % 11) * 0.1; // 4.0 to 5.0
 
   async function handleAddToCart(e: React.MouseEvent) {
     e.preventDefault();
@@ -133,21 +126,16 @@ export default function ProductCard({ product }: ProductCardProps) {
       {/* Info container */}
       <div className="p-4 flex-1 flex flex-col justify-between">
         <div>
-          {/* Brand & Stars */}
+          {/* Brand */}
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-widest truncate max-w-[100px]">
               {product.brand.name}
             </span>
-            <div className="flex gap-0.5">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <Star
-                  key={s}
-                  className={`h-2.5 w-2.5 ${
-                    s <= Math.round(ratingVal) ? "fill-gold text-gold" : "text-zinc-800"
-                  }`}
-                />
-              ))}
-            </div>
+          </div>
+          <div className="mb-2">
+            <span className="text-[9px] font-semibold uppercase tracking-wider text-zinc-600">
+              No ratings yet
+            </span>
           </div>
 
           {/* Product Name */}

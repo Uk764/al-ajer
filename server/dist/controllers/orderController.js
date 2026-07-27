@@ -8,6 +8,7 @@ const mongoose_1 = __importDefault(require("mongoose"));
 const Order_1 = __importDefault(require("../models/Order"));
 const Cart_1 = __importDefault(require("../models/Cart"));
 const Product_1 = __importDefault(require("../models/Product"));
+const User_1 = __importDefault(require("../models/User"));
 const createOrder = async (req, res) => {
     const session = await mongoose_1.default.startSession();
     try {
@@ -75,8 +76,98 @@ exports.getMyOrders = getMyOrders;
 // Admin/staff: view all orders
 const getAllOrders = async (req, res) => {
     try {
-        const orders = await Order_1.default.find().populate('user', 'name email').sort({ createdAt: -1 });
-        res.status(200).json(orders);
+        const { status, search, dateFilter, startDate, endDate } = req.query;
+        const query = {};
+        // 1. Status Filter
+        if (status && status !== 'all') {
+            query.status = status;
+        }
+        // 2. Search Filter (Order ID, Customer Name, Customer Email)
+        if (search) {
+            const searchStr = String(search).trim();
+            const userConditions = [
+                { name: { $regex: searchStr, $options: 'i' } },
+                { email: { $regex: searchStr, $options: 'i' } }
+            ];
+            const matchedUsers = await User_1.default.find({ $or: userConditions }).select('_id');
+            const userIds = matchedUsers.map(u => u._id);
+            const orConditions = [
+                { user: { $in: userIds } }
+            ];
+            // If it's a valid ObjectId, search by Order ID
+            if (mongoose_1.default.Types.ObjectId.isValid(searchStr)) {
+                orConditions.push({ _id: new mongoose_1.default.Types.ObjectId(searchStr) });
+            }
+            query.$or = orConditions;
+        }
+        // 3. Date Filter
+        if (dateFilter && dateFilter !== 'all') {
+            const now = new Date();
+            if (dateFilter === 'today') {
+                const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+                query.createdAt = { $gte: startOfToday };
+            }
+            else if (dateFilter === '7days') {
+                const sevenDaysAgo = new Date();
+                sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+                query.createdAt = { $gte: sevenDaysAgo };
+            }
+            else if (dateFilter === '30days') {
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                query.createdAt = { $gte: thirtyDaysAgo };
+            }
+            else if (dateFilter === 'custom') {
+                const dateRangeQuery = {};
+                if (startDate) {
+                    dateRangeQuery.$gte = new Date(startDate);
+                }
+                if (endDate) {
+                    const end = new Date(endDate);
+                    end.setHours(23, 59, 59, 999);
+                    dateRangeQuery.$lte = end;
+                }
+                if (Object.keys(dateRangeQuery).length > 0) {
+                    query.createdAt = dateRangeQuery;
+                }
+            }
+        }
+        // Fetch filtered orders (sorted by newest first)
+        const orders = await Order_1.default.find(query)
+            .populate('user', 'name email')
+            .sort({ createdAt: -1 });
+        // Calculate category counts based on search and date filter (ignoring status filter)
+        const countFilterQuery = {};
+        if (query.$or) {
+            countFilterQuery.$or = query.$or;
+        }
+        if (query.createdAt) {
+            countFilterQuery.createdAt = query.createdAt;
+        }
+        const countsResult = await Order_1.default.aggregate([
+            { $match: countFilterQuery },
+            {
+                $group: {
+                    _id: '$status',
+                    count: { $sum: 1 }
+                }
+            }
+        ]);
+        const counts = {
+            all: 0,
+            pending: 0,
+            confirmed: 0,
+            shipped: 0,
+            delivered: 0,
+            cancelled: 0
+        };
+        countsResult.forEach(item => {
+            if (item._id in counts) {
+                counts[item._id] = item.count;
+                counts.all += item.count;
+            }
+        });
+        res.status(200).json({ orders, counts });
     }
     catch (error) {
         res.status(500).json({ message: 'Failed to fetch orders', error });

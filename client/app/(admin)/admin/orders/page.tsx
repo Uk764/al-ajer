@@ -12,7 +12,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui
 import { Badge } from "@/shared/components/ui/badge";
 import { Separator } from "@/shared/components/ui/separator";
 import { Label } from "@/shared/components/ui/label";
-import { RefreshCw, X, ShoppingBag, Truck, CheckCircle2, AlertTriangle, Eye } from "lucide-react";
+import { Input } from "@/shared/components/ui/input";
+import {
+  RefreshCw,
+  X,
+  ShoppingBag,
+  Truck,
+  CheckCircle2,
+  AlertTriangle,
+  Eye,
+  Search,
+  Calendar,
+} from "lucide-react";
 
 export default function AdminOrdersPage() {
   const { token } = useAuth();
@@ -21,21 +32,56 @@ export default function AdminOrdersPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // Filters and Search states
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+  const [dateFilter, setDateFilter] = useState("all");
+  const [customStartDate, setCustomStartDate] = useState("");
+  const [customEndDate, setCustomEndDate] = useState("");
+  
+  const [counts, setCounts] = useState({
+    all: 0,
+    pending: 0,
+    confirmed: 0,
+    shipped: 0,
+    delivered: 0,
+    cancelled: 0,
+  });
+
   // Drawer / View detail modal states
   const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
+  // Search Debouncing
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 500);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchQuery]);
+
   useEffect(() => {
     fetchData();
-  }, [token]);
+  }, [token, statusFilter, dateFilter, customStartDate, customEndDate, debouncedSearchQuery]);
 
   async function fetchData() {
     if (!token) return;
     setIsLoading(true);
     setError("");
     try {
-      const data = await getAllOrdersAdmin(token);
-      setOrders(data);
+      const response = await getAllOrdersAdmin(token, {
+        status: statusFilter,
+        search: debouncedSearchQuery,
+        dateFilter,
+        startDate: customStartDate,
+        endDate: customEndDate,
+      });
+      setOrders(response.orders);
+      setCounts(response.counts);
     } catch {
       setError("Failed to load customer orders.");
     } finally {
@@ -52,12 +98,14 @@ export default function AdminOrdersPage() {
     try {
       const updated = await updateOrderStatusAdmin(token, orderId, newStatus);
       setSuccess(`Order status updated to "${newStatus}"`);
-      // Update local state list
-      setOrders((prev) => prev.map((o) => (o._id === orderId ? updated : o)));
+      
       // Update selected order in view modal
       if (selectedOrder?._id === orderId) {
         setSelectedOrder(updated);
       }
+      
+      // Re-fetch data from backend to ensure status counts and current tab lists are completely updated
+      await fetchData();
     } catch (err: any) {
       setError(err.message || "Failed to update order status.");
     } finally {
@@ -96,9 +144,143 @@ export default function AdminOrdersPage() {
       {error && <div className="bg-destructive/15 text-destructive p-3 rounded-md mb-4 text-sm">{error}</div>}
       {success && <div className="bg-green-600/15 text-green-500 p-3 rounded-md mb-4 text-sm">{success}</div>}
 
+      {/* Category Tabs */}
+      <div className="flex flex-wrap gap-2 mb-6 border-b border-border pb-4">
+        {[
+          { id: "all", label: "All Orders", color: "bg-zinc-500/10 text-zinc-300 border-zinc-500/20" },
+          { id: "pending", label: "Pending", color: "bg-amber-500/10 text-amber-500 border-amber-500/20" },
+          { id: "confirmed", label: "Confirmed", color: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
+          { id: "shipped", label: "Shipped", color: "bg-purple-500/10 text-purple-500 border-purple-500/20" },
+          { id: "delivered", label: "Delivered", color: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20" },
+          { id: "cancelled", label: "Cancelled", color: "bg-zinc-500/10 text-zinc-400 border-zinc-500/20" },
+        ].map((tab) => {
+          const isActive = statusFilter === tab.id;
+          const count = counts[tab.id as keyof typeof counts] || 0;
+          return (
+            <button
+              key={tab.id}
+              id={`tab-orders-${tab.id}`}
+              onClick={() => setStatusFilter(tab.id)}
+              className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border transition-all cursor-pointer ${
+                isActive
+                  ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-primary/10"
+                  : "bg-secondary/40 border-border hover:bg-secondary text-muted-foreground"
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`text-xs px-2 py-0.5 rounded-full font-bold ${
+                  isActive
+                    ? "bg-primary-foreground text-primary animate-pulse"
+                    : tab.color
+                }`}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Search and Date Filters */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
+        {/* Search Input */}
+        <div className="relative md:col-span-8 flex items-center">
+          <Search className="absolute left-3 h-4 w-4 text-muted-foreground" />
+          <Input
+            id="order-search-input"
+            type="text"
+            placeholder="Search by Order ID, Customer Name, or Email..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9 h-10"
+          />
+          {searchQuery && (
+            <button
+              id="clear-search-btn"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-3 hover:text-white text-muted-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Date Filter Dropdown */}
+        <div className="md:col-span-4">
+          <select
+            id="order-date-filter-select"
+            value={dateFilter}
+            onChange={(e) => {
+              setDateFilter(e.target.value);
+              // Clear custom range if choosing another option
+              if (e.target.value !== "custom") {
+                setCustomStartDate("");
+                setCustomEndDate("");
+              }
+            }}
+            className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground transition-colors outline-none focus:border-ring focus:ring-1 focus:ring-ring/50 cursor-pointer"
+          >
+            <option value="all">All Time</option>
+            <option value="today">Today</option>
+            <option value="7days">Last 7 Days</option>
+            <option value="30days">Last 30 Days</option>
+            <option value="custom">Custom Date Range</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Custom Date Picker Inputs */}
+      {dateFilter === "custom" && (
+        <div className="flex flex-wrap gap-4 items-center mb-6 p-4 rounded-lg bg-zinc-900/40 border border-border animate-in slide-in-from-top-2 duration-150">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-muted-foreground font-semibold">Start Date</span>
+            <div className="relative">
+              <Calendar className="absolute left-3 top-3 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <Input
+                id="custom-start-date"
+                type="date"
+                value={customStartDate}
+                onChange={(e) => setCustomStartDate(e.target.value)}
+                className="pl-9 h-10 w-48 [color-scheme:dark]"
+              />
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-muted-foreground font-semibold">End Date</span>
+            <div className="relative">
+              <Calendar className="absolute left-3 top-3 h-4 w-4 text-muted-foreground pointer-events-none" />
+              <Input
+                id="custom-end-date"
+                type="date"
+                value={customEndDate}
+                onChange={(e) => setCustomEndDate(e.target.value)}
+                className="pl-9 h-10 w-48 [color-scheme:dark]"
+              />
+            </div>
+          </div>
+          {(customStartDate || customEndDate) && (
+            <Button
+              id="clear-custom-date-btn"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setCustomStartDate("");
+                setCustomEndDate("");
+              }}
+              className="mt-6 text-xs text-muted-foreground hover:text-white"
+            >
+              Clear Custom Range
+            </Button>
+          )}
+        </div>
+      )}
+
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Orders Log ({orders.length})</CardTitle>
+          <CardTitle className="text-lg">
+            Orders Log ({isLoading ? "..." : orders.length})
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -196,7 +378,7 @@ export default function AdminOrdersPage() {
                         key={status}
                         onClick={() => handleStatusChange(selectedOrder._id, status)}
                         disabled={isUpdatingStatus}
-                        className={`text-[10px] capitalize py-1.5 border rounded-md font-bold transition-all ${
+                        className={`text-[10px] capitalize py-1.5 border rounded-md font-bold transition-all cursor-pointer ${
                           selectedOrder.status === status
                             ? "bg-primary border-primary text-primary-foreground scale-95"
                             : "border-border hover:bg-secondary text-muted-foreground"

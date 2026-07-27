@@ -15,7 +15,6 @@ interface BrandPageProps {
     page?: string;
     inStock?: string;
     onSale?: string;
-    minRating?: string;
     search?: string;
   }>;
 }
@@ -76,7 +75,6 @@ export default async function BrandPage({ params, searchParams }: BrandPageProps
     page,
     inStock,
     onSale,
-    minRating,
     search,
   } = resolvedParams;
 
@@ -160,7 +158,6 @@ export default async function BrandPage({ params, searchParams }: BrandPageProps
     maxPrice ? { label: `Max: AED ${maxPrice}`, key: "maxPrice" } : null,
     inStock === "true" ? { label: "In Stock Only", key: "inStock" } : null,
     onSale === "true" ? { label: "On Sale Offers", key: "onSale" } : null,
-    minRating ? { label: `${minRating} Stars & Up`, key: "minRating" } : null,
   ].filter(Boolean) as { label: string; key: string }[];
 
   return (

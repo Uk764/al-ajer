@@ -4,7 +4,7 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
-import { Star, X, Check, ChevronRight } from "lucide-react";
+import { X, Check, ChevronRight } from "lucide-react";
 
 interface Category {
   _id: string;
@@ -37,7 +37,6 @@ export default function ShopFilters({
   const currentCategory = searchParams.get("category") || "";
   const currentInStock = searchParams.get("inStock") === "true";
   const currentOnSale = searchParams.get("onSale") === "true";
-  const currentMinRating = searchParams.get("minRating") || "";
 
   const [minPrice, setMinPrice] = useState(searchParams.get("minPrice") || "");
   const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") || "");
@@ -249,40 +248,6 @@ export default function ShopFilters({
         </div>
       </div>
 
-      {/* Ratings Filter */}
-      <div className="space-y-4">
-        <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
-          Customer Rating
-        </h4>
-        <div className="space-y-2">
-          {[5, 4, 3].map((stars) => {
-            const isSelected = currentMinRating === String(stars);
-            return (
-              <button
-                key={stars}
-                onClick={() => updateParam("minRating", isSelected ? null : String(stars))}
-                className={`flex items-center gap-2.5 text-xs font-semibold text-left w-full px-2 py-1 rounded transition-colors cursor-pointer ${
-                  isSelected
-                    ? "text-gold bg-gold/5"
-                    : "text-zinc-400 hover:text-gold hover:bg-zinc-900/35"
-                }`}
-              >
-                <div className="flex gap-0.5">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star
-                      key={s}
-                      className={`h-3 w-3 ${
-                        s <= stars ? "fill-gold text-gold" : "text-zinc-700"
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span>{stars === 5 ? "5 Stars" : `& Up`}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
     </aside>
   );
 }

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart, ShoppingCart, Star, CheckCircle, Truck, RefreshCcw, ShieldCheck, CreditCard, ChevronRight, Check, X } from "lucide-react";
+import { Heart, ShoppingCart, CheckCircle, Truck, RefreshCcw, ShieldCheck, CreditCard, ChevronRight, Check, X } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Badge } from "@/shared/components/ui/badge";
 import { useWishlist } from "@/shared/context/WishlistContext";
@@ -52,14 +52,6 @@ export default function ProductDetailsClient({
 
   // Toggle wishlist
   const isWishlisted = isInWishlist(product._id);
-
-  // Deterministic ratings
-  let hash = 0;
-  for (let i = 0; i < product._id.length; i++) {
-    hash = product._id.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const ratingVal = 4.0 + (Math.abs(hash) % 11) * 0.1; // 4.0 to 5.0
-  const reviewCount = 10 + (Math.abs(hash) % 141); // 10 to 150 reviews
 
   // Handle Add to Cart
   async function handleAddToCart() {
@@ -228,18 +220,8 @@ export default function ProductDetailsClient({
 
               {/* Rating & Stock Status */}
               <div className="flex flex-wrap items-center gap-4 mt-4">
-                <div className="flex items-center gap-1.5 text-gold text-xs">
-                  <div className="flex">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <Star
-                        key={s}
-                        className={`h-3 w-3 ${
-                          s <= Math.round(ratingVal) ? "fill-gold text-gold" : "text-zinc-800"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className="font-semibold text-zinc-500">({reviewCount} Reviews)</span>
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                  No ratings yet
                 </div>
 
                 {/* Stock Indicator */}
@@ -403,7 +385,6 @@ export default function ProductDetailsClient({
               { id: "description", label: "Description" },
               { id: "specifications", label: "Specifications" },
               { id: "inquiry", label: "B2B Inquiry" },
-              { id: "reviews", label: `Reviews (${reviewCount})` },
               { id: "shipping", label: "Shipping & Returns" },
             ].map((tab) => {
               const isSelected = activeTab === tab.id;
@@ -499,72 +480,6 @@ export default function ProductDetailsClient({
                   </p>
                 </div>
                 <ProductInquiryForm product={product} token={token || undefined} user={user} />
-              </div>
-            )}
-
-            {activeTab === "reviews" && (
-              <div className="space-y-6 max-w-2xl">
-                <div className="flex items-center gap-4 pb-6 border-b border-zinc-900">
-                  <div className="text-center">
-                    <span className="text-3xl font-black text-white">{ratingVal.toFixed(1)}</span>
-                    <span className="text-[10px] block text-zinc-500 uppercase mt-0.5">out of 5</span>
-                  </div>
-                  <div>
-                    <div className="flex text-gold">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star
-                          key={s}
-                          className={`h-4.5 w-4.5 ${
-                            s <= Math.round(ratingVal) ? "fill-gold text-gold" : "text-zinc-800"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-[10px] text-zinc-500 font-bold uppercase mt-1 block">
-                      Based on {reviewCount} customer reviews
-                    </span>
-                  </div>
-                </div>
-
-                {/* Simulated Reviews List */}
-                <div className="space-y-5 pt-4">
-                  {[
-                    {
-                      name: "Ahmed K.",
-                      rating: 5,
-                      date: "2026-06-15",
-                      comment: "Excellent power and battery life. Sourced this for our fabrication warehouse in Dubai. Highly recommended for heavy duty work!",
-                    },
-                    {
-                      name: "John D.",
-                      rating: 5,
-                      date: "2026-06-02",
-                      comment: "Solid build quality. The dual speed settings are very helpful and ergonomic. Genuine manufacturer seal. Al Ajer is always reliable.",
-                    },
-                    {
-                      name: "Saeed M.",
-                      rating: 4,
-                      date: "2026-05-20",
-                      comment: "Great customer service and fast delivery across Dubai Al Quoz. The specs matched exactly what we needed. Highly recommended.",
-                    },
-                  ].map((rev, i) => (
-                    <div key={i} className="p-4 bg-[#111] border border-zinc-900/60 rounded-lg space-y-2">
-                      <div className="flex justify-between items-center">
-                        <span className="font-extrabold text-white text-[11px] uppercase tracking-wider">{rev.name}</span>
-                        <span className="text-[10px] text-zinc-600 font-bold">{rev.date}</span>
-                      </div>
-                      <div className="flex text-gold">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <Star
-                            key={s}
-                            className={`h-3 w-3 ${s <= rev.rating ? "fill-gold text-gold" : "text-zinc-800"}`}
-                          />
-                        ))}
-                      </div>
-                      <p className="text-zinc-400 text-xs leading-relaxed mt-1.5">{rev.comment}</p>
-                    </div>
-                  ))}
-                </div>
               </div>
             )}
 
