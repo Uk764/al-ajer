@@ -19,7 +19,6 @@ const bulkImportRoutes_1 = __importDefault(require("./routes/bulkImportRoutes"))
 const cartRoutes_1 = __importDefault(require("./routes/cartRoutes"));
 const orderRoutes_1 = __importDefault(require("./routes/orderRoutes"));
 const couponRoutes_1 = __importDefault(require("./routes/couponRoutes"));
-const bannerRoutes_1 = __importDefault(require("./routes/bannerRoutes"));
 const reportRoutes_1 = __importDefault(require("./routes/reportRoutes"));
 const inquiryRoutes_1 = __importDefault(require("./routes/inquiryRoutes"));
 const productRatingRoutes_1 = __importDefault(require("./routes/productRatingRoutes"));
@@ -40,7 +39,6 @@ app.use('/api/bulk-import', bulkImportRoutes_1.default);
 app.use('/api/cart', cartRoutes_1.default);
 app.use('/api/orders', orderRoutes_1.default);
 app.use('/api/coupons', couponRoutes_1.default);
-app.use('/api/banners', bannerRoutes_1.default);
 app.use('/api/reports', reportRoutes_1.default);
 app.use('/api/inquiries', inquiryRoutes_1.default);
 app.use('/api/product-ratings', productRatingRoutes_1.default);

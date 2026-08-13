@@ -34,7 +34,6 @@ const navItems = [
   { label: "Customers", href: "/admin/customers", icon: Users },
   { label: "Staff", href: "/admin/staff", icon: UserCog },
   { label: "Coupons", href: "/admin/coupons", icon: Ticket },
-  { label: "Banners", href: "/admin/banners", icon: ImageIcon },
   { label: "Inquiries", href: "/admin/inquiries", icon: MessageSquare },
   { label: "Reports", href: "/admin/reports", icon: BarChart3 },
 ];

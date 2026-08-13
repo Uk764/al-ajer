@@ -41,8 +41,16 @@ export default function AdminDashboard() {
       const res = await getReportSummary(token);
       setData(res);
     } catch (err: any) {
-      console.error("Dashboard load failure:", err);
-      setError("Failed to load dashboard metrics. Make sure you are logged in as an administrator.");
+      console.warn("Dashboard load failure:", err.message || err);
+      if (
+        err.message?.toLowerCase().includes("authorized") ||
+        err.message?.toLowerCase().includes("token") ||
+        err.message?.toLowerCase().includes("forbidden")
+      ) {
+        setError("Your session has expired. Please logout (at the bottom-left of the screen) and login again to refresh your session.");
+      } else {
+        setError("Failed to load dashboard metrics. Make sure you are logged in as an administrator.");
+      }
     } finally {
       setIsLoading(false);
     }

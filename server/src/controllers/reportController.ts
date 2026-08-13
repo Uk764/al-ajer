@@ -53,7 +53,9 @@ export const getReportSummary = async (req: AuthRequest, res: Response) => {
 
     for (const order of orders) {
       for (const item of order.items) {
-        const categoryName = productCategoryMap.get(item.product.toString()) || 'Uncategorized';
+        const productId = item.product?.toString();
+        if (!productId) continue;
+        const categoryName = productCategoryMap.get(productId) || 'Uncategorized';
         categorySalesMap[categoryName] = (categorySalesMap[categoryName] || 0) + (item.price * item.quantity);
       }
     }
@@ -67,7 +69,8 @@ export const getReportSummary = async (req: AuthRequest, res: Response) => {
     const productVolumeMap: Record<string, { name: string; quantity: number; revenue: number }> = {};
     for (const order of orders) {
       for (const item of order.items) {
-        const prodId = item.product.toString();
+        const prodId = item.product?.toString();
+        if (!prodId) continue;
         if (!productVolumeMap[prodId]) {
           productVolumeMap[prodId] = { name: item.name, quantity: 0, revenue: 0 };
         }

@@ -688,7 +688,10 @@ export async function getReportSummary(token: string): Promise<ReportSummaryResp
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
   });
-  if (!res.ok) throw new Error("Failed to fetch report summary");
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || "Failed to fetch report summary");
+  }
   return res.json();
 }
 

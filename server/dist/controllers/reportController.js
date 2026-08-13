@@ -47,7 +47,10 @@ const getReportSummary = async (req, res) => {
         const productCategoryMap = new Map(products.map((p) => [p._id.toString(), p.category ? p.category.name : 'Uncategorized']));
         for (const order of orders) {
             for (const item of order.items) {
-                const categoryName = productCategoryMap.get(item.product.toString()) || 'Uncategorized';
+                const productId = item.product?.toString();
+                if (!productId)
+                    continue;
+                const categoryName = productCategoryMap.get(productId) || 'Uncategorized';
                 categorySalesMap[categoryName] = (categorySalesMap[categoryName] || 0) + (item.price * item.quantity);
             }
         }
@@ -59,7 +62,9 @@ const getReportSummary = async (req, res) => {
         const productVolumeMap = {};
         for (const order of orders) {
             for (const item of order.items) {
-                const prodId = item.product.toString();
+                const prodId = item.product?.toString();
+                if (!prodId)
+                    continue;
                 if (!productVolumeMap[prodId]) {
                     productVolumeMap[prodId] = { name: item.name, quantity: 0, revenue: 0 };
                 }
