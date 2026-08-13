@@ -1,4 +1,12 @@
 import mongoose from 'mongoose';
+import dns from 'dns';
+
+// Set public DNS servers to resolve MongoDB Atlas SRV records, especially in restricted networks
+try {
+  dns.setServers(['8.8.8.8', '8.8.4.4']);
+} catch (error) {
+  console.warn('Unable to set custom DNS resolvers:', error);
+}
 
 // This function attempts to connect to MongoDB Atlas using the URI from .env
 export const connectDB = async (): Promise<void> => {

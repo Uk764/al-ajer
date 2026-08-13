@@ -1,13 +1,12 @@
-import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import User from '../models/User';
+import { connectDB } from '../config/db';
 
 dotenv.config();
 
 const seedAdmin = async () => {
   try {
-    const mongoUri = process.env.MONGODB_URI as string;
-    await mongoose.connect(mongoUri);
+    await connectDB();
     console.log('Connected to MongoDB for seeding...');
 
     const existingAdmin = await User.findOne({ email: 'admin@alajer.com' });

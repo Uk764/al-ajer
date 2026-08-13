@@ -5,6 +5,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.connectDB = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
+const dns_1 = __importDefault(require("dns"));
+// Set public DNS servers to resolve MongoDB Atlas SRV records, especially in restricted networks
+try {
+    dns_1.default.setServers(['8.8.8.8', '8.8.4.4']);
+}
+catch (error) {
+    console.warn('Unable to set custom DNS resolvers:', error);
+}
 // This function attempts to connect to MongoDB Atlas using the URI from .env
 const connectDB = async () => {
     try {

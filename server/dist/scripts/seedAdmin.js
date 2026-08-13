@@ -3,14 +3,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-const mongoose_1 = __importDefault(require("mongoose"));
 const dotenv_1 = __importDefault(require("dotenv"));
 const User_1 = __importDefault(require("../models/User"));
+const db_1 = require("../config/db");
 dotenv_1.default.config();
 const seedAdmin = async () => {
     try {
-        const mongoUri = process.env.MONGODB_URI;
-        await mongoose_1.default.connect(mongoUri);
+        await (0, db_1.connectDB)();
         console.log('Connected to MongoDB for seeding...');
         const existingAdmin = await User_1.default.findOne({ email: 'admin@alajer.com' });
         if (existingAdmin) {
