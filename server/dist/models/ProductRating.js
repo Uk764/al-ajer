@@ -39,5 +39,6 @@ const productRatingSchema = new mongoose_1.Schema({
     productId: { type: mongoose_1.Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
     rating: { type: Number, required: true, min: 1, max: 5 },
 }, { timestamps: true });
+// Ensure a user can only rate a specific product once
 productRatingSchema.index({ productId: 1, userId: 1 }, { unique: true });
 exports.default = mongoose_1.default.model('ProductRating', productRatingSchema);

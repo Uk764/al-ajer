@@ -13,6 +13,11 @@ import { configureCloudinary } from './config/cloudinary';
 import bulkImportRoutes from './routes/bulkImportRoutes';
 import cartRoutes from './routes/cartRoutes';
 import orderRoutes from './routes/orderRoutes';
+import couponRoutes from './routes/couponRoutes';
+import bannerRoutes from './routes/bannerRoutes';
+import reportRoutes from './routes/reportRoutes';
+import inquiryRoutes from './routes/inquiryRoutes';
+import productRatingRoutes from './routes/productRatingRoutes';
 
 dotenv.config();
 
@@ -34,6 +39,11 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/bulk-import', bulkImportRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/coupons', couponRoutes);
+app.use('/api/banners', bannerRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/inquiries', inquiryRoutes);
+app.use('/api/product-ratings', productRatingRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'AL AJER API is running' });
