@@ -23,8 +23,6 @@ export const connectDB = async (): Promise<void> => {
     console.log('MongoDB connected successfully');
   } catch (error) {
     console.error('MongoDB connection failed:', error);
-    // Stop the whole app if we can't connect to the database — 
-    // there's no point running an API that can't reach its data
-    process.exit(1);
+    console.warn('Warning: Server will continue running, but database features may be unavailable until a valid MongoDB connection is established.');
   }
 };

@@ -54,9 +54,12 @@ export default async function Home() {
     featuredError = "Featured products are temporarily unavailable.";
   }
 
-  const [categories] = await Promise.all([
-    getCategories(),
-  ]);
+  let categories: any[] = [];
+  try {
+    categories = await getCategories();
+  } catch {
+    categories = [];
+  }
 
   // Map database categories to reference categories for correct links
   const categoriesMap = new Map(categories.map((c) => [c.slug, c]));
